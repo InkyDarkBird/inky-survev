@@ -15,6 +15,7 @@ survev-config.hjson
 # sqlite db
 *.db
 lost_game_data/
+logs/
 
 # Compiled source
 dist/

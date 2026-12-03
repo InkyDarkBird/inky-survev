@@ -15,6 +15,7 @@ import { v2, type Vec2 } from "../../../shared/utils/v2.ts";
 import type { BulletParams } from "../game/objects/bullet.ts";
 import type { GameObject } from "../game/objects/gameObject.ts";
 import type { Player } from "../game/objects/player.ts";
+import { meleeLogger } from "./meleeLogger.ts";
 import type { Obstacle } from "./objects/obstacle.ts";
 import type { Projectile } from "./objects/projectile.ts";
 
@@ -418,6 +419,10 @@ export class WeaponManager {
             this.player.playAnim(GameConfig.Anim.Melee, attack.cooldownTime);
             weapon.cooldown = attack.cooldownTime;
             this.meleeAttacks = [...attack.damageTimes];
+
+            if (meleeLogger.enabled) {
+                meleeLogger.logSwingStart(player, this.activeWeapon);
+            }
         }
 
         for (let i = 0; i < this.meleeAttacks.length; i++) {
@@ -1167,6 +1172,7 @@ export class WeaponManager {
             hitCount = math.min(hitCount, 1);
         }
 
+        let hitPlayer = false;
         for (let i = 0; i < hitCount; i++) {
             const hit = hits[i];
             const obj = hit.obj;
@@ -1182,6 +1188,9 @@ export class WeaponManager {
                 });
                 if (obj.interactable) obj.interact(this.player);
             } else if (obj.__type === ObjectType.Player) {
+                if (obj.teamId !== this.player.teamId) {
+                    hitPlayer = true;
+                }
                 obj.damage({
                     amount: meleeDef.damage,
                     gameSourceType: this.activeWeapon,
@@ -1190,6 +1199,10 @@ export class WeaponManager {
                     dir: hit.dir,
                 });
             }
+        }
+
+        if (meleeLogger.enabled) {
+            meleeLogger.logDamage(this.player, this.activeWeapon, hitPlayer);
         }
     }
 
