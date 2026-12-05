@@ -61,6 +61,7 @@ export class WeaponManager {
     meleeAttacks: number[] = [];
 
     meleeAnimCooldown = 0;
+    meleeSwingLogged = false;
 
     get cookingThrowable() {
         return this.player.animType === GameConfig.Anim.Cook;
@@ -421,7 +422,9 @@ export class WeaponManager {
             this.meleeAttacks = [...attack.damageTimes];
 
             if (meleeLogger.enabled) {
-                meleeLogger.logSwingStart(player, this.activeWeapon);
+                const col = this.getMeleeCollider();
+                const reach = col.rad + v2.length(v2.sub(player.pos, col.pos)) + 2;
+                this.meleeSwingLogged = meleeLogger.logSwingStart(player, this.activeWeapon, reach);
             }
         }
 
@@ -1201,7 +1204,7 @@ export class WeaponManager {
             }
         }
 
-        if (meleeLogger.enabled) {
+        if (meleeLogger.enabled && this.meleeSwingLogged) {
             meleeLogger.logDamage(this.player, this.activeWeapon, hitPlayer);
         }
     }

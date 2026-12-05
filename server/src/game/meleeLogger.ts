@@ -137,9 +137,10 @@ if (ENABLED) {
 export const meleeLogger = {
     enabled: ENABLED,
 
-    logSwingStart(player: Player, weapon: string): void {
-        if (!ENABLED) return;
+    logSwingStart(player: Player, weapon: string, maxDist: number): boolean {
+        if (!ENABLED) return false;
         const nearest = findNearestEnemy(player);
+        if (!nearest || nearest.dist > maxDist) return false;
         enqueue({
             event: "swing_start",
             ts: Date.now(),
@@ -148,9 +149,10 @@ export const meleeLogger = {
             playerId: player.__id,
             ipHash: hashIp(player.client?.ip),
             weapon,
-            nearestEnemyDist: nearest ? nearest.dist : null,
-            angularError: nearest ? nearest.angularError : null,
+            nearestEnemyDist: nearest.dist,
+            angularError: nearest.angularError,
         });
+        return true;
     },
 
     logDamage(player: Player, weapon: string, hitPlayer: boolean): void {
