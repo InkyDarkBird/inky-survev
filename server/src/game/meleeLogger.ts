@@ -15,7 +15,7 @@ interface MeleeSwingStartEntry {
     gameTime: number;
     gameId: string;
     playerId: number;
-    bot: string | null;
+    name: string | null;
     ipHash: string | null;
     weapon: string;
     nearestEnemyDist: number | null;
@@ -28,7 +28,7 @@ interface MeleeDamageEntry {
     gameTime: number;
     gameId: string;
     playerId: number;
-    bot: string | null;
+    name: string | null;
     ipHash: string | null;
     weapon: string;
     hitPlayer: boolean;
@@ -149,7 +149,7 @@ export const meleeLogger = {
             gameTime: player.game.timeRunning,
             gameId: player.game.id,
             playerId: player.__id,
-            bot: player.name,
+            name: player.name,
             ipHash: hashIp(player.client?.ip),
             weapon,
             nearestEnemyDist: nearest.dist,
@@ -166,7 +166,7 @@ export const meleeLogger = {
             gameTime: player.game.timeRunning,
             gameId: player.game.id,
             playerId: player.__id,
-            bot: player.name,
+            name: player.name,
             ipHash: hashIp(player.client?.ip),
             weapon,
             hitPlayer,
