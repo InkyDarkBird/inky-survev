@@ -124,6 +124,8 @@ export class Bot {
 
     id: number;
 
+    name: string;
+
     connection: Connection;
 
     objectCreator = new ObjectCreator();
@@ -134,8 +136,9 @@ export class Bot {
 
     connectPromise: Promise<void>;
 
-    constructor(id: number, connection: Connection, joinToken: string) {
+    constructor(id: number, connection: Connection, joinToken: string, name?: string) {
         this.id = id;
+        this.name = name ?? `BOT_${this.id}`;
 
         this.connection = connection;
 
@@ -152,7 +155,7 @@ export class Bot {
                 const joinMsg = new net.JoinMsg();
 
                 joinMsg.bot = true;
-                joinMsg.name = `BOT_${this.id}`;
+                joinMsg.name = this.name;
                 joinMsg.isMobile = false;
                 joinMsg.protocol = GameConfig.protocolVersion;
 
