@@ -17,6 +17,7 @@ import type { GameObject } from "../game/objects/gameObject.ts";
 import type { Player } from "../game/objects/player.ts";
 import type { Obstacle } from "./objects/obstacle.ts";
 import type { Projectile } from "./objects/projectile.ts";
+import { meleeLogger } from "./meleeLogger.ts";
 
 /**
  * List of throwables to cycle based on the definition `inventoryOrder`
@@ -60,6 +61,8 @@ export class WeaponManager {
     meleeAttacks: number[] = [];
 
     meleeAnimCooldown = 0;
+
+    swingStartLogged = false;
 
     get cookingThrowable() {
         return this.player.animType === GameConfig.Anim.Cook;
@@ -418,6 +421,8 @@ export class WeaponManager {
             this.player.playAnim(GameConfig.Anim.Melee, attack.cooldownTime);
             weapon.cooldown = attack.cooldownTime;
             this.meleeAttacks = [...attack.damageTimes];
+
+            this.swingStartLogged = meleeLogger.logSwingStart(player);
         }
 
         for (let i = 0; i < this.meleeAttacks.length; i++) {
@@ -1167,6 +1172,7 @@ export class WeaponManager {
             hitCount = math.min(hitCount, 1);
         }
 
+        let enemyIds = [];
         for (let i = 0; i < hitCount; i++) {
             const hit = hits[i];
             const obj = hit.obj;
@@ -1189,7 +1195,14 @@ export class WeaponManager {
                     source: this.player,
                     dir: hit.dir,
                 });
+                if (obj.teamId !== this.player.teamId) {
+                    enemyIds.push(obj.__id);
+                }
             }
+        }
+
+        if (this.swingStartLogged) {
+            meleeLogger.logSwingHit(this.player, enemyIds);
         }
     }
 
